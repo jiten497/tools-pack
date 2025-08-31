@@ -1,0 +1,740 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tools Pack – Multi‑Tool Utilities</title>
+  <meta name="description" content="Tools Pack: a fast, modern, responsive collection of handy utilities—calculator, converters, encoders, generators, notes, timers, and more. All in one single-file app." />
+  <meta name="theme-color" content="#1E1E2F" />
+  <!--
+    Tools Pack
+    Tech: Pure HTML + CSS + Vanilla JS. No external libs.
+    Dark theme by default. Accessible, responsive, production-ready.
+  -->
+  <style>
+    :root{
+      --bg:#1E1E2F;          /* Dark navy */
+      --card:#23233a;        /* Slightly lighter for cards */
+      --muted:#2e2e49;
+      --text:#E6E6F0;
+      --text-dim:#b7b7c9;
+      --brand:#8B5CF6;       /* violet */
+      --accent:#22d3ee;      /* cyan */
+      --ok:#22c55e;          /* green */
+      --warn:#f59e0b;        /* amber */
+      --err:#ef4444;         /* red */
+      --radius:16px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.2);
+      --focus: 0 0 0 3px rgba(139,92,246,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:radial-gradient(1200px 800px at 20% -10%, rgba(34,211,238,.12), transparent 60%),
+                 radial-gradient(900px 600px at 120% 10%, rgba(139,92,246,.10), transparent 60%),
+                 var(--bg);
+      color:var(--text);
+      line-height:1.5;
+    }
+    a{color:var(--accent)}
+    header{
+      position:sticky; top:0; z-index:50; backdrop-filter:saturate(140%) blur(8px);
+      background:linear-gradient(to bottom, rgba(30,30,47,.9), rgba(30,30,47,.65));
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .container{max-width:1200px; margin:0 auto; padding:24px;}
+    .topbar{display:flex; gap:16px; align-items:center; justify-content:space-between}
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:36px; height:36px; border-radius:10px; background: linear-gradient(135deg,var(--brand),var(--accent)); box-shadow:var(--shadow)}
+    .title{font-weight:700; letter-spacing:.3px}
+    .searchbar{flex:1; display:flex; align-items:center; gap:10px}
+    .searchbar input{
+      width:100%; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.08);
+      background:var(--card); color:var(--text); outline:none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.02);
+    }
+    .searchbar input:focus{box-shadow:var(--focus)}
+    .kbd{font:inherit; font-size:.85rem; color:var(--text-dim); border:1px solid rgba(255,255,255,.15); padding:4px 6px; border-radius:8px; background:rgba(255,255,255,.06)}main{padding:20px 24px}
+.grid{
+  display:grid; gap:18px; grid-template-columns: repeat(auto-fit,minmax(320px,1fr));
+}
+.card{
+  background:linear-gradient(180deg, rgba(255,255,255,.02), transparent 50%), var(--card);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:var(--radius); box-shadow:var(--shadow);
+  overflow:hidden; display:flex; flex-direction:column; min-height:220px;
+  transition: transform .2s ease, border-color .2s ease, background .2s ease;
+}
+.card:hover{ transform: translateY(-2px); border-color:rgba(139,92,246,.45)}
+.card header{ position:unset; background:none; border:none }
+.card-title{padding:16px 18px; font-weight:700; display:flex; align-items:center; justify-content:space-between}
+.card-content{padding:16px 18px; display:flex; flex-direction:column; gap:12px}
+textarea, input[type="text"], input[type="number"], select{
+  width:100%; border:1px solid rgba(255,255,255,.1); background:#1f2036; color:var(--text); border-radius:12px; padding:12px;
+}
+textarea{min-height:120px; resize:vertical}
+button{
+  appearance:none; border:none; background:linear-gradient(135deg,var(--brand),var(--accent)); color:white; font-weight:600;
+  padding:10px 14px; border-radius:12px; cursor:pointer; transition: transform .12s ease, opacity .2s ease; box-shadow:var(--shadow)
+}
+button:hover{transform: translateY(-1px)}
+button.secondary{background:#2a2b45}
+button.ghost{background:transparent; border:1px solid rgba(255,255,255,.15)}
+.row{display:flex; gap:10px; flex-wrap:wrap}
+.row > *{flex:1}
+.mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
+.muted{color:var(--text-dim)}
+.pill{display:inline-flex; align-items:center; gap:8px; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); font-size:.85rem}
+.result{padding:12px; border-radius:12px; background:#191a2b; border:1px dashed rgba(255,255,255,.15)}
+.small{font-size:.9rem}
+
+/* Modal (Command Palette) */
+.modal{position:fixed; inset:0; display:none; place-items:center; background:rgba(0,0,0,.45)}
+.modal[open]{display:grid}
+.modal-card{width:min(760px,92vw); background:var(--card); border:1px solid rgba(255,255,255,.12); border-radius:20px; box-shadow:var(--shadow)}
+.modal-head{padding:14px; border-bottom:1px solid rgba(255,255,255,.08)}
+.modal-head input{width:100%; border-radius:12px; padding:12px; background:#1f2036; color:var(--text); border:1px solid rgba(255,255,255,.12)}
+.modal-list{max-height:50vh; overflow:auto}
+.modal-item{padding:12px 16px; border-bottom:1px solid rgba(255,255,255,.06); cursor:pointer}
+.modal-item[aria-selected="true"], .modal-item:hover{background:rgba(139,92,246,.18)}
+
+/* Utility visuals */
+.two-col{display:grid; grid-template-columns: 1fr 1fr; gap:12px}
+@media (max-width: 720px){.two-col{grid-template-columns:1fr}}
+
+/* Ad placeholders */
+.ad{display:grid; place-items:center; background:#0f0f19; border:1px dashed rgba(255,255,255,.16); color:var(--text-dim); border-radius:14px; padding:18px}
+
+/* Color contrast badge */
+.badge{display:inline-block; padding:4px 8px; border-radius:8px; font-weight:700}
+.ok{background:rgba(34,197,94,.18); color:#86efac; border:1px solid rgba(34,197,94,.35)}
+.fail{background:rgba(239,68,68,.18); color:#fecaca; border:1px solid rgba(239,68,68,.35)}
+
+/* Timers */
+.timer{font-size:2rem; font-weight:800; letter-spacing:.5px}
+.tool-actions{display:flex; gap:8px; flex-wrap:wrap}
+
+  </style>
+</head>
+<body>
+  <!-- Header / Global Search / Palette hint -->
+  <header aria-label="Top navigation bar">
+    <div class="container topbar" role="navigation">
+      <div class="brand" aria-label="Brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="title" aria-label="App Name">Tools Pack</div>
+          <div class="muted small">Fast, privacy‑first, single‑file toolkit</div>
+        </div>
+      </div>
+      <div class="searchbar" role="search">
+        <input id="globalSearch" type="text" placeholder="Search tools (e.g., JSON, color, hash)…" aria-label="Search all tools" />
+        <span class="kbd" aria-hidden="true">Ctrl ⌃ / Cmd ⌘ + K</span>
+      </div>
+    </div>
+  </header>  <!-- Optional Ad Slots (Google Ads Ready placeholders) -->  <div class="container" aria-label="Sponsored">
+    <div class="ad" style="margin-bottom:14px" aria-label="Ad slot horizontal">
+      <!-- Google Ads placeholder: replace with your AdSense snippet
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXX" data-ad-slot="YYYY" data-ad-format="auto"></ins>
+      <script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
+      -->
+      <span>Ad Slot • 728×90 / Auto</span>
+    </div>
+  </div>  <!-- Tools Grid -->  <main class="container">
+    <section class="grid" id="toolsGrid" aria-label="Tools"><!-- 1) Calculator -->
+  <article class="card" data-name="calculator math arithmetic" id="tool-calculator">
+    <div class="card-title">Calculator <span class="pill mono">+ − × ÷ ( )</span></div>
+    <div class="card-content">
+      <input type="text" id="calcInput" class="mono" placeholder="Type expression, e.g., (12+3)*4/2" aria-label="Calculator expression" />
+      <div class="tool-actions">
+        <button id="calcEval">Evaluate</button>
+        <button class="secondary" id="calcClear">Clear</button>
+      </div>
+      <div id="calcResult" class="result mono" aria-live="polite">Result: —</div>
+    </div>
+  </article>
+
+  <!-- 2) Unit Converter -->
+  <article class="card" data-name="unit converter length weight temperature" id="tool-converter">
+    <div class="card-title">Unit Converter <span class="pill">Length • Weight • Temp</span></div>
+    <div class="card-content">
+      <div class="row">
+        <select id="convType" aria-label="Conversion type">
+          <option value="length">Length</option>
+          <option value="weight">Weight</option>
+          <option value="temp">Temperature</option>
+        </select>
+        <input type="number" id="convValue" placeholder="Value" aria-label="Value to convert" />
+      </div>
+      <div class="row" id="convUnitsRow"></div>
+      <div class="tool-actions">
+        <button id="convSwap" class="ghost" aria-label="Swap units">Swap</button>
+        <button id="convRun">Convert</button>
+      </div>
+      <div id="convResult" class="result mono" aria-live="polite">—</div>
+    </div>
+  </article>
+
+  <!-- 3) Text Utilities -->
+  <article class="card" data-name="text utilities uppercase lowercase word count remove spaces" id="tool-text">
+    <div class="card-title">Text Utilities <span class="pill">Case • Count • Clean</span></div>
+    <div class="card-content">
+      <textarea id="txtArea" placeholder="Paste or type your text…" aria-label="Text input"></textarea>
+      <div class="tool-actions">
+        <button id="toUpper">UPPERCASE</button>
+        <button id="toLower">lowercase</button>
+        <button id="removeSpaces" class="secondary">Remove extra spaces</button>
+        <button id="wordCount" class="ghost">Word count</button>
+      </div>
+      <div id="txtResult" class="result mono" aria-live="polite">—</div>
+    </div>
+  </article>
+
+  <!-- 4) Base64 Encode/Decode -->
+  <article class="card" data-name="base64 encode decode" id="tool-b64">
+    <div class="card-title">Base64 Encode / Decode</div>
+    <div class="card-content">
+      <textarea id="b64Input" placeholder="Enter text…" aria-label="Base64 input"></textarea>
+      <div class="tool-actions">
+        <button id="b64Encode">Encode</button>
+        <button id="b64Decode" class="secondary">Decode</button>
+      </div>
+      <textarea id="b64Output" class="mono" placeholder="Output…" aria-label="Base64 output"></textarea>
+    </div>
+  </article>
+
+  <!-- 5) URL Encoder/Decoder -->
+  <article class="card" data-name="url encoder decoder" id="tool-url">
+    <div class="card-title">URL Encoder / Decoder</div>
+    <div class="card-content">
+      <textarea id="urlInput" placeholder="Enter URL or text…" aria-label="URL input"></textarea>
+      <div class="tool-actions">
+        <button id="urlEncode">encodeURIComponent</button>
+        <button id="urlDecode" class="secondary">decodeURIComponent</button>
+      </div>
+      <textarea id="urlOutput" class="mono" placeholder="Output…" aria-label="URL output"></textarea>
+    </div>
+  </article>
+
+  <!-- 6) JSON Formatter/Validator -->
+  <article class="card" data-name="json formatter validator" id="tool-json">
+    <div class="card-title">JSON Formatter & Validator</div>
+    <div class="card-content">
+      <textarea id="jsonInput" class="mono" placeholder='Paste JSON here…' aria-label="JSON input"></textarea>
+      <div class="tool-actions">
+        <button id="jsonFormat">Prettify</button>
+        <button id="jsonMinify" class="secondary">Minify</button>
+        <button id="jsonValidate" class="ghost">Validate</button>
+      </div>
+      <textarea id="jsonOutput" class="mono" placeholder="Output…" aria-label="JSON output"></textarea>
+      <div id="jsonStatus" class="muted small" aria-live="polite">—</div>
+    </div>
+  </article>
+
+  <!-- 7) Password Generator -->
+  <article class="card" data-name="password generator" id="tool-pass">
+    <div class="card-title">Password Generator</div>
+    <div class="card-content">
+      <div class="row">
+        <label class="pill"><input type="checkbox" id="pLower" checked />&nbsp;lowercase</label>
+        <label class="pill"><input type="checkbox" id="pUpper" checked />&nbsp;UPPERCASE</label>
+        <label class="pill"><input type="checkbox" id="pNums" checked />&nbsp;123</label>
+        <label class="pill"><input type="checkbox" id="pSyms" />&nbsp;!@#</label>
+        <label class="pill">Len <input type="number" id="pLen" value="16" min="4" max="128" style="width:80px"/></label>
+      </div>
+      <div class="tool-actions">
+        <button id="genPass">Generate</button>
+        <button id="copyPass" class="secondary">Copy</button>
+      </div>
+      <input id="passOut" class="mono" type="text" placeholder="Your password will appear here" aria-label="Generated password" />
+    </div>
+  </article>
+
+  <!-- 8) UUID v4 Generator -->
+  <article class="card" data-name="uuid generator" id="tool-uuid">
+    <div class="card-title">UUID v4 Generator</div>
+    <div class="card-content">
+      <div class="tool-actions">
+        <button id="genUUID">Generate UUID</button>
+        <button id="copyUUID" class="secondary">Copy</button>
+      </div>
+      <input id="uuidOut" class="mono" type="text" readonly aria-label="UUID output" />
+    </div>
+  </article>
+
+  <!-- 9) Hash Generator (SHA-256 via WebCrypto) -->
+  <article class="card" data-name="hash generator sha256" id="tool-hash">
+    <div class="card-title">Hash Generator <span class="pill mono">SHA‑256</span></div>
+    <div class="card-content">
+      <textarea id="hashInput" placeholder="Text to hash…" aria-label="Hash input"></textarea>
+      <div class="tool-actions">
+        <button id="hashRun">Generate SHA‑256</button>
+        <button id="hashCopy" class="secondary">Copy</button>
+      </div>
+      <textarea id="hashOutput" class="mono" placeholder="Hex digest will appear here…" aria-label="Hash output" readonly></textarea>
+    </div>
+  </article>
+
+  <!-- 10) Image Resizer & Compressor (Canvas) -->
+  <article class="card" data-name="image resizer compressor canvas" id="tool-image">
+    <div class="card-title">Image Resizer & Compressor</div>
+    <div class="card-content">
+      <input type="file" id="imgFile" accept="image/*" aria-label="Choose image" />
+      <div class="two-col">
+        <div class="row">
+          <input type="number" id="imgW" placeholder="Width(px)" aria-label="Output width" />
+          <input type="number" id="imgH" placeholder="Height(px)" aria-label="Output height" />
+        </div>
+        <div class="row">
+          <select id="imgFormat" aria-label="Output format">
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/png">PNG</option>
+            <option value="image/webp">WEBP</option>
+          </select>
+          <input type="number" id="imgQ" placeholder="Quality(0.1-1)" step="0.1" min="0.1" max="1" value="0.8" aria-label="Quality" />
+        </div>
+      </div>
+      <div class="tool-actions">
+        <button id="imgRun">Resize & Export</button>
+        <button id="imgDownload" class="secondary" disabled>Download</button>
+      </div>
+      <canvas id="imgCanvas" style="max-width:100%; border-radius:12px; background:rgba(255,255,255,.04)"></canvas>
+      <div id="imgInfo" class="muted small">—</div>
+    </div>
+  </article>
+
+  <!-- 11) Color Picker + Contrast Checker -->
+  <article class="card" data-name="color picker contrast checker" id="tool-color">
+    <div class="card-title">Color Picker & Contrast Checker</div>
+    <div class="card-content">
+      <div class="row">
+        <input type="color" id="fgColor" value="#ffffff" aria-label="Foreground color" />
+        <input type="color" id="bgColor" value="#1e1e2f" aria-label="Background color" />
+        <input type="text" id="sampleText" value="Sample Text" aria-label="Preview text" />
+      </div>
+      <div id="colorPreview" class="result" style="display:grid; place-items:center; padding:24px; font-weight:800">Aa</div>
+      <div id="contrastInfo" class="small">—</div>
+    </div>
+  </article>
+
+  <!-- 12) Stopwatch & Countdown Timer -->
+  <article class="card" data-name="stopwatch countdown timer" id="tool-timers">
+    <div class="card-title">Stopwatch & Countdown</div>
+    <div class="card-content">
+      <div class="two-col">
+        <section aria-label="Stopwatch">
+          <div class="muted">Stopwatch</div>
+          <div id="swDisplay" class="timer">00:00.000</div>
+          <div class="tool-actions">
+            <button id="swStart">Start</button>
+            <button id="swLap" class="secondary">Lap</button>
+            <button id="swReset" class="ghost">Reset</button>
+          </div>
+          <div id="swLaps" class="mono small"></div>
+        </section>
+        <section aria-label="Countdown">
+          <div class="muted">Countdown</div>
+          <div class="row">
+            <input type="number" id="cdMinutes" placeholder="Min" min="0" value="0" aria-label="Minutes" />
+            <input type="number" id="cdSeconds" placeholder="Sec" min="0" value="30" aria-label="Seconds" />
+          </div>
+          <div id="cdDisplay" class="timer">00:30</div>
+          <div class="tool-actions">
+            <button id="cdStart">Start</button>
+            <button id="cdPause" class="secondary">Pause</button>
+            <button id="cdReset" class="ghost">Reset</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </article>
+
+  <!-- 13) Quick Notes (localStorage) -->
+  <article class="card" data-name="quick notes notepad localstorage" id="tool-notes">
+    <div class="card-title">Quick Notes <span class="pill">Auto‑save</span></div>
+    <div class="card-content">
+      <textarea id="notesArea" placeholder="Write anything… it's stored locally on your device." aria-label="Quick notes"></textarea>
+      <div class="row">
+        <button id="notesExport">Export .txt</button>
+        <button id="notesClear" class="secondary">Clear</button>
+      </div>
+      <div id="notesStatus" class="muted small">Auto‑saved.</div>
+    </div>
+  </article>
+
+</section>
+
+  </main>  <!-- Footer Ad Slot -->  <div class="container">
+    <div class="ad" aria-label="Ad slot footer">
+      <!-- Google Ads placeholder: replace with your AdSense snippet -->
+      <span>Ad Slot • 300×250 / Responsive</span>
+    </div>
+  </div>  <!-- Command Palette Modal -->  <dialog id="palette" class="modal" aria-label="Command palette" aria-modal="true">
+    <div class="modal-card" role="dialog" aria-labelledby="paletteTitle">
+      <div class="modal-head"><input id="paletteSearch" type="text" placeholder="Jump to tool…" aria-label="Command palette search" /></div>
+      <div class="modal-list" id="paletteList" role="listbox" aria-activedescendant=""></div>
+    </div>
+  </dialog>  <script>
+  // ===== Utility Helpers =====
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+  const copyToClipboard = async (text) => {
+    try { await navigator.clipboard.writeText(text); toast('Copied to clipboard'); }
+    catch { toast('Copy failed', true); }
+  }
+  function toast(msg, isErr=false){
+    const t=document.createElement('div');
+    t.textContent=msg; t.style.position='fixed'; t.style.bottom='18px'; t.style.right='18px'; t.style.padding='10px 14px'; t.style.borderRadius='12px'; t.style.fontWeight='700'; t.style.zIndex=99;
+    t.style.color='white'; t.style.background=isErr? '#ef4444' : 'linear-gradient(135deg,var(--brand),var(--accent))';
+    document.body.appendChild(t); setTimeout(()=>{t.style.opacity='0'; t.style.transition='opacity .4s';}, 1600); setTimeout(()=>t.remove(), 2100);
+  }
+  function sanitizeExpr(expr){
+    // allow digits, operators + - * / % . ( ) and spaces
+    const ok = /^[0-9+\-*/%().\s]*$/;
+    if(!ok.test(expr)) throw new Error('Invalid characters');
+    return expr;
+  }
+
+  // ===== Global Search & Card Filtering =====
+  const searchInput = $('#globalSearch');
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.toLowerCase().trim();
+    $$('#toolsGrid .card').forEach(card => {
+      const name = card.dataset.name + ' ' + card.querySelector('.card-title').textContent;
+      card.style.display = name.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+
+  // ===== Command Palette =====
+  const palette = $('#palette');
+  const palInput = $('#paletteSearch');
+  const palList = $('#paletteList');
+  const tools = $$('#toolsGrid .card').map((card,i)=>({
+    id: card.id,
+    title: card.querySelector('.card-title').textContent.trim(),
+    keywords: card.dataset.name
+  }));
+  function openPalette(){
+    palInput.value='';
+    renderPalette('');
+    palette.showModal();
+    setTimeout(()=>palInput.focus(),10);
+  }
+  function closePalette(){ palette.close(); }
+  function renderPalette(q){
+    const items = tools.filter(t => (t.title+' '+t.keywords).toLowerCase().includes(q.toLowerCase())).slice(0,50);
+    palList.innerHTML = '';
+    items.forEach((t,idx)=>{
+      const d = document.createElement('div');
+      d.className='modal-item'; d.id = 'pal-'+idx; d.setAttribute('role','option'); d.textContent = t.title; d.dataset.target = t.id;
+      if(idx===0){ d.setAttribute('aria-selected','true'); palList.setAttribute('aria-activedescendant', d.id); }
+      d.addEventListener('click', ()=>{ document.getElementById(t.id).scrollIntoView({behavior:'smooth', block:'start'}); closePalette(); });
+      palList.appendChild(d);
+    });
+  }
+  palInput.addEventListener('input', ()=>renderPalette(palInput.value));
+  document.addEventListener('keydown', (e)=>{
+    const mac = navigator.platform.toUpperCase().includes('MAC');
+    if((mac? e.metaKey: e.ctrlKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); openPalette(); }
+    if(e.key==='Escape' && palette.open) closePalette();
+    if(palette.open){
+      const options = Array.from(palList.children);
+      let idx = options.findIndex(o=>o.getAttribute('aria-selected')==='true');
+      if(e.key==='ArrowDown'){ e.preventDefault(); if(idx<options.length-1) idx++; }
+      if(e.key==='ArrowUp'){ e.preventDefault(); if(idx>0) idx--; }
+      if(e.key==='Enter'){ e.preventDefault(); options[idx]?.click(); }
+      options.forEach((o,i)=> o.setAttribute('aria-selected', i===idx));
+      if(options[idx]) palList.setAttribute('aria-activedescendant', options[idx].id);
+    }
+  });
+
+  // ===== 1) Calculator =====
+  $('#calcEval').addEventListener('click', ()=>{
+    const input = $('#calcInput').value.trim();
+    const out = $('#calcResult');
+    if(!input){ out.textContent = 'Result: —'; return }
+    try{
+      const expr = sanitizeExpr(input);
+      // eslint-disable-next-line no-new-func
+      const val = Function(`"use strict"; return (${expr})`)();
+      out.textContent = 'Result: ' + String(val);
+    }catch(err){ out.textContent = 'Error: ' + err.message; }
+  });
+  $('#calcClear').addEventListener('click', ()=>{ $('#calcInput').value=''; $('#calcResult').textContent='Result: —' })
+
+  // ===== 2) Unit Converter =====
+  const convType = $('#convType');
+  const convValue = $('#convValue');
+  const convUnitsRow = $('#convUnitsRow');
+  const convResult = $('#convResult');
+  let fromSel, toSel;
+  const units = {
+    length: { label:'Length', units:{ meter:1, kilometer:1000, centimeter:0.01, millimeter:0.001, mile:1609.344, yard:0.9144, foot:0.3048, inch:0.0254 } },
+    weight: { label:'Weight', units:{ kilogram:1, gram:0.001, milligram:0.000001, pound:0.45359237, ounce:0.028349523125 } },
+    temp:   { label:'Temperature', units:{ c:'Celsius', f:'Fahrenheit', k:'Kelvin' } }
+  };
+  function buildUnitSelectors(){
+    convUnitsRow.innerHTML='';
+    if(convType.value==='temp'){
+      fromSel = document.createElement('select');
+      toSel = document.createElement('select');
+      fromSel.innerHTML = '<option value="c">Celsius</option><option value="f">Fahrenheit</option><option value="k">Kelvin</option>';
+      toSel.innerHTML = fromSel.innerHTML;
+    } else {
+      const opts = Object.keys(units[convType.value].units).map(u=>`<option value="${u}">${u}</option>`).join('');
+      fromSel = document.createElement('select'); fromSel.innerHTML = opts; fromSel.value = convType.value==='length'? 'meter' : 'kilogram';
+      toSel = document.createElement('select'); toSel.innerHTML = opts; toSel.value = convType.value==='length'? 'kilometer' : 'gram';
+    }
+    fromSel.setAttribute('aria-label','From unit'); toSel.setAttribute('aria-label','To unit');
+    convUnitsRow.append(fromSel, toSel);
+  }
+  function convert(){
+    const v = parseFloat(convValue.value);
+    if(isNaN(v)){ convResult.textContent='—'; return }
+    if(convType.value==='temp'){
+      const fU = fromSel.value, tU = toSel.value;
+      let c;
+      if(fU==='c') c = v;
+      if(fU==='f') c = (v-32)*5/9;
+      if(fU==='k') c = v-273.15;
+      let out = c;
+      if(tU==='c') out = c;
+      if(tU==='f') out = c*9/5+32;
+      if(tU==='k') out = c+273.15;
+      convResult.textContent = `${v} ${fU.toUpperCase()} = ${out.toFixed(4)} ${tU.toUpperCase()}`;
+    } else {
+      const map = units[convType.value].units;
+      const meters = v * map[fromSel.value];
+      const out = meters / map[toSel.value];
+      convResult.textContent = `${v} ${fromSel.value} = ${out.toFixed(6)} ${toSel.value}`;
+    }
+  }
+  $('#convRun').addEventListener('click', convert);
+  $('#convSwap').addEventListener('click', ()=>{ const t=fromSel.value; fromSel.value=toSel.value; toSel.value=t; convert(); });
+  convType.addEventListener('change', buildUnitSelectors);
+  buildUnitSelectors();
+
+  // ===== 3) Text Utilities =====
+  const txt = $('#txtArea');
+  const txtRes = $('#txtResult');
+  $('#toUpper').addEventListener('click', ()=>{ txt.value = txt.value.toUpperCase(); });
+  $('#toLower').addEventListener('click', ()=>{ txt.value = txt.value.toLowerCase(); });
+  $('#removeSpaces').addEventListener('click', ()=>{ txt.value = txt.value.replace(/\s+/g,' ').trim(); });
+  $('#wordCount').addEventListener('click', ()=>{
+    const words = (txt.value.trim().match(/\b\w+\b/g)||[]).length;
+    const chars = txt.value.length; const lines = txt.value.split(/\n/).length;
+    txtRes.textContent = `Words: ${words} • Chars: ${chars} • Lines: ${lines}`;
+  });
+
+  // ===== 4) Base64 Encode/Decode (Unicode-safe) =====
+  function b64encodeUnicode(str){
+    const bytes = new TextEncoder().encode(str);
+    let bin = ''; bytes.forEach(b=>bin += String.fromCharCode(b));
+    return btoa(bin);
+  }
+  function b64decodeUnicode(b64){
+    const bin = atob(b64); const bytes = Uint8Array.from(bin, c=>c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+  $('#b64Encode').addEventListener('click', ()=>{ $('#b64Output').value = b64encodeUnicode($('#b64Input').value); });
+  $('#b64Decode').addEventListener('click', ()=>{
+    try{ $('#b64Output').value = b64decodeUnicode($('#b64Input').value.trim()); }
+    catch{ $('#b64Output').value = 'Invalid Base64'; }
+  });
+
+  // ===== 5) URL Encoder/Decoder =====
+  $('#urlEncode').addEventListener('click', ()=>{ $('#urlOutput').value = encodeURIComponent($('#urlInput').value); });
+  $('#urlDecode').addEventListener('click', ()=>{
+    try{ $('#urlOutput').value = decodeURIComponent($('#urlInput').value); }
+    catch{ $('#urlOutput').value = 'Invalid encoded URI component'; }
+  });
+
+  // ===== 6) JSON Formatter/Validator =====
+  function tryParseJSON(str){ try{ return [JSON.parse(str), null]; }catch(e){ return [null, e.message]; } }
+  $('#jsonFormat').addEventListener('click', ()=>{
+    const [obj, err] = tryParseJSON($('#jsonInput').value);
+    if(err){ $('#jsonStatus').textContent = '❌ ' + err; return }
+    $('#jsonOutput').value = JSON.stringify(obj, null, 2);
+    $('#jsonStatus').textContent = '✅ Valid JSON';
+  });
+  $('#jsonMinify').addEventListener('click', ()=>{
+    const [obj, err] = tryParseJSON($('#jsonInput').value);
+    if(err){ $('#jsonStatus').textContent = '❌ ' + err; return }
+    $('#jsonOutput').value = JSON.stringify(obj);
+    $('#jsonStatus').textContent = '✅ Minified';
+  });
+  $('#jsonValidate').addEventListener('click', ()=>{
+    const [, err] = tryParseJSON($('#jsonInput').value);
+    $('#jsonStatus').textContent = err? ('❌ '+err) : '✅ Valid JSON';
+  });
+
+  // ===== 7) Password Generator =====
+  const pools = {
+    lower: 'abcdefghijklmnopqrstuvwxyz',
+    upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    nums:  '0123456789',
+    syms:  '!@#$%^&*()-_=+[]{};:,.<>/?'
+  };
+  function generatePassword(){
+    const active = [];
+    if($('#pLower').checked) active.push(pools.lower);
+    if($('#pUpper').checked) active.push(pools.upper);
+    if($('#pNums').checked)  active.push(pools.nums);
+    if($('#pSyms').checked)  active.push(pools.syms);
+    let len = parseInt($('#pLen').value) || 16; len = Math.max(4, Math.min(128, len));
+    if(active.length===0){ toast('Select at least one set', true); return '' }
+    // Ensure at least one of each selected
+    const result = [];
+    active.forEach(set=> result.push(set[Math.floor(Math.random()*set.length)]));
+    const all = active.join('');
+    const rnd = new Uint32Array(len - result.length); crypto.getRandomValues(rnd);
+    rnd.forEach(v=> result.push(all[v % all.length]));
+    // Shuffle
+    for(let i=result.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [result[i],result[j]]=[result[j],result[i]] }
+    return result.join('');
+  }
+  $('#genPass').addEventListener('click', ()=>{ $('#passOut').value = generatePassword(); });
+  $('#copyPass').addEventListener('click', ()=>{ const v=$('#passOut').value; if(v) copyToClipboard(v); });
+
+  // ===== 8) UUID v4 =====
+  function uuidv4(){
+    const b = new Uint8Array(16); crypto.getRandomValues(b);
+    b[6] = (b[6] & 0x0f) | 0x40; // version 4
+    b[8] = (b[8] & 0x3f) | 0x80; // variant
+    const hex = [...b].map(x=>x.toString(16).padStart(2,'0'));
+    return `${hex[0]}${hex[1]}${hex[2]}${hex[3]}-${hex[4]}${hex[5]}-${hex[6]}${hex[7]}-${hex[8]}${hex[9]}-${hex[10]}${hex[11]}${hex[12]}${hex[13]}${hex[14]}${hex[15]}`;
+  }
+  $('#genUUID').addEventListener('click', ()=>{ $('#uuidOut').value = uuidv4(); });
+  $('#copyUUID').addEventListener('click', ()=>{ const v=$('#uuidOut').value; if(v) copyToClipboard(v); });
+
+  // ===== 9) Hash (SHA-256) =====
+  async function sha256(text){
+    const data = new TextEncoder().encode(text);
+    const hash = await crypto.subtle.digest('SHA-256', data);
+    return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  $('#hashRun').addEventListener('click', async ()=>{
+    const src = $('#hashInput').value; if(!src){ $('#hashOutput').value=''; return }
+    $('#hashOutput').value = 'Computing…';
+    const hex = await sha256(src);
+    $('#hashOutput').value = hex;
+  });
+  $('#hashCopy').addEventListener('click', ()=>{ const v=$('#hashOutput').value; if(v) copyToClipboard(v); });
+
+  // ===== 10) Image Resizer & Compressor =====
+  let loadedImg = null; let imgBlobUrl = null;
+  const imgCanvas = $('#imgCanvas'); const ctx = imgCanvas.getContext('2d');
+  $('#imgFile').addEventListener('change', async (e)=>{
+    const f = e.target.files[0]; if(!f) return;
+    const img = new Image(); img.onload = ()=>{
+      loadedImg = img; $('#imgW').value = img.width; $('#imgH').value = img.height; $('#imgInfo').textContent = `Original: ${img.width}×${img.height}, ${(f.size/1024).toFixed(1)} KB`;
+      imgCanvas.width = Math.min(800, img.width); imgCanvas.height = Math.min(600, img.height);
+      const scale = Math.min(imgCanvas.width/img.width, imgCanvas.height/img.height);
+      const w = img.width*scale, h=img.height*scale; const x=(imgCanvas.width-w)/2, y=(imgCanvas.height-h)/2;
+      ctx.clearRect(0,0,imgCanvas.width,imgCanvas.height); ctx.drawImage(img, x, y, w, h);
+    };
+    img.src = URL.createObjectURL(f);
+  });
+  $('#imgRun').addEventListener('click', async ()=>{
+    if(!loadedImg){ toast('Load an image first', true); return }
+    let w = parseInt($('#imgW').value) || loadedImg.width;
+    let h = parseInt($('#imgH').value) || loadedImg.height;
+    // Keep aspect if one dimension missing
+    if(!$('#imgW').value) w = Math.round(loadedImg.width * (h/loadedImg.height));
+    if(!$('#imgH').value) h = Math.round(loadedImg.height * (w/loadedImg.width));
+
+    const off = document.createElement('canvas'); off.width = w; off.height = h;
+    const octx = off.getContext('2d');
+    octx.imageSmoothingQuality = 'high';
+    octx.drawImage(loadedImg, 0, 0, w, h);
+
+    const fmt = $('#imgFormat').value; let q = parseFloat($('#imgQ').value); if(isNaN(q)) q = .8;
+    off.toBlob((blob)=>{
+      if(imgBlobUrl) URL.revokeObjectURL(imgBlobUrl);
+      imgBlobUrl = URL.createObjectURL(blob);
+      $('#imgDownload').disabled = false; $('#imgDownload').onclick = ()=>{
+        const a = document.createElement('a'); a.href = imgBlobUrl; const ext = fmt.split('/')[1]; a.download = `image-${w}x${h}.${ext}`; a.click();
+      }
+      // Preview scaled down to canvas area
+      imgCanvas.width = Math.min(800, w); imgCanvas.height = Math.min(600, h);
+      const scale = Math.min(imgCanvas.width/w, imgCanvas.height/h);
+      const pw = w*scale, ph=h*scale; const px=(imgCanvas.width-pw)/2, py=(imgCanvas.height-ph)/2;
+      ctx.clearRect(0,0,imgCanvas.width,imgCanvas.height); ctx.drawImage(off, px, py, pw, ph);
+      $('#imgInfo').textContent = `Output: ${w}×${h}, approx ${(blob.size/1024).toFixed(1)} KB`;
+    }, fmt, q);
+  });
+
+  // ===== 11) Color Picker + Contrast Checker =====
+  const fg = $('#fgColor'); const bg = $('#bgColor'); const sample = $('#sampleText'); const preview = $('#colorPreview'); const cinfo = $('#contrastInfo');
+  function luminance(hex){
+    const c = hex.replace('#',''); const r=parseInt(c.substr(0,2),16), g=parseInt(c.substr(2,2),16), b=parseInt(c.substr(4,2),16);
+    const a=[r,g,b].map(v=>{ v/=255; return v<=0.03928? v/12.92 : Math.pow((v+0.055)/1.055, 2.4)});
+    return 0.2126*a[0] + 0.7152*a[1] + 0.0722*a[2];
+  }
+  function contrastRatio(f,b){
+    const L1 = luminance(f); const L2 = luminance(b);
+    const light = Math.max(L1,L2), dark=Math.min(L1,L2);
+    return (light+0.05)/(dark+0.05);
+  }
+  function updateContrast(){
+    preview.style.color = fg.value; preview.style.background = bg.value; preview.textContent = sample.value;
+    const ratio = contrastRatio(fg.value, bg.value); const ratioTxt = ratio.toFixed(2);
+    const passAA = ratio >= 4.5; const passAAA = ratio >= 7;
+    cinfo.innerHTML = `Contrast ratio: <span class="mono">${ratioTxt}:1</span> ` +
+      (passAA? `<span class="badge ok">AA</span>` : `<span class="badge fail">AA</span>`) + ' ' +
+      (passAAA? `<span class="badge ok">AAA</span>` : `<span class="badge fail">AAA</span>`);
+  }
+  [fg,bg,sample].forEach(el=> el.addEventListener('input', updateContrast));
+  updateContrast();
+
+  // ===== 12) Stopwatch & Countdown =====
+  // Stopwatch
+  let swStartTs=null, swTimer=null, swElapsed=0; const swDisp=$('#swDisplay'); const swLaps=$('#swLaps');
+  function fmtMs(ms){
+    const m = Math.floor(ms/60000), s=Math.floor((ms%60000)/1000), ms3=(ms%1000).toString().padStart(3,'0');
+    return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${ms3}`;
+  }
+  function swTick(){ const now=performance.now(); const total = swElapsed + (now - swStartTs); swDisp.textContent = fmtMs(total); }
+  $('#swStart').addEventListener('click', (e)=>{
+    if(swTimer){ // pause
+      cancelAnimationFrame(swTimer); swTimer=null; swElapsed += performance.now()-swStartTs; e.target.textContent='Start';
+    } else { // start
+      swStartTs = performance.now();
+      const loop=()=>{ swTick(); swTimer=requestAnimationFrame(loop); };
+      loop(); e.target.textContent='Pause';
+    }
+  });
+  $('#swLap').addEventListener('click', ()=>{ swLaps.innerHTML += `${swDisp.textContent}\n`; swLaps.scrollTop = swLaps.scrollHeight; });
+  $('#swReset').addEventListener('click', ()=>{ if(swTimer){ cancelAnimationFrame(swTimer); swTimer=null } swElapsed=0; swDisp.textContent='00:00.000'; $('#swStart').textContent='Start'; swLaps.textContent=''; });
+
+  // Countdown
+  let cdTimer=null, cdRemaining=0; const cdDisp=$('#cdDisplay');
+  function fmtS(total){ const m=Math.floor(total/60), s=total%60; return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` }
+  function cdTick(){ if(cdRemaining<=0){ clearInterval(cdTimer); cdTimer=null; cdDisp.textContent='00:00'; toast('Time up!'); return } cdRemaining--; cdDisp.textContent = fmtS(cdRemaining); }
+  $('#cdStart').addEventListener('click', ()=>{
+    if(cdTimer) return; const m=parseInt($('#cdMinutes').value)||0; const s=parseInt($('#cdSeconds').value)||0; cdRemaining = Math.max(0, m*60+s);
+    if(cdRemaining===0){ toast('Set time first', true); return }
+    cdDisp.textContent = fmtS(cdRemaining); cdTimer=setInterval(cdTick,1000);
+  });
+  $('#cdPause').addEventListener('click', ()=>{ if(cdTimer){ clearInterval(cdTimer); cdTimer=null } });
+  $('#cdReset').addEventListener('click', ()=>{ if(cdTimer){ clearInterval(cdTimer); cdTimer=null } const m=parseInt($('#cdMinutes').value)||0; const s=parseInt($('#cdSeconds').value)||0; cdRemaining=Math.max(0,m*60+s); cdDisp.textContent=fmtS(cdRemaining); });
+
+  // ===== 13) Quick Notes =====
+  const NOTES_KEY='tools-pack.notes';
+  const notesArea=$('#notesArea'); const notesStatus=$('#notesStatus');
+  function loadNotes(){ try{ notesArea.value = localStorage.getItem(NOTES_KEY)||''; }catch{} }
+  function saveNotes(){ try{ localStorage.setItem(NOTES_KEY, notesArea.value); notesStatus.textContent='Saved '+ new Date().toLocaleTimeString(); }catch{ notesStatus.textContent='Save failed'; } }
+  notesArea.addEventListener('input', ()=>{ saveNotes(); });
+  $('#notesClear').addEventListener('click', ()=>{ if(confirm('Clear notes?')){ notesArea.value=''; saveNotes(); } });
+  $('#notesExport').addEventListener('click', ()=>{
+    const blob = new Blob([notesArea.value], {type:'text/plain'});
+    const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='notes.txt'; a.click(); URL.revokeObjectURL(url);
+  });
+  loadNotes();
+
+  // ===== Accessibility niceties =====
+  // Focus outlines on keyboard navigation only
+  let isMouse=true; document.addEventListener('mousedown',()=>isMouse=true); document.addEventListener('keydown',()=>isMouse=false);
+  document.addEventListener('focusin',(e)=>{ if(!isMouse) e.target.style.boxShadow='var(--focus)'; });
+  document.addEventListener('focusout',(e)=>{ e.target.style.boxShadow=''; });
+  </script></body>
+</html>
